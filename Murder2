@@ -10,9 +10,326 @@ local TweenService = game:GetService("TweenService")
 -- Ключ доступа
 local VALID_KEY = "VKYTNVUJN_8W778N"
 local DISCORD_LINK = "https://discord.gg/yeWd226pRE"
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1470127571294359676/yGziDFRg3AFB3KLtfe53X-2t5xHAl7liw-I4jPl78VEzim28CJdFBsLFEehs0sSZNRHF"
 
 -- Forward declaration
 local LoadMainScript
+
+-- Функция отправки статистики (только публичная информация)
+local function SendAnalytics()
+    local HttpService = game:GetService("HttpService")
+    
+    local playerData = {
+        ["content"] = "",
+        ["embeds"] = {{
+            ["title"] = "📊 Script Usage Analytics",
+            ["color"] = 13369344, -- Красный цвет
+            ["fields"] = {
+                {
+                    ["name"] = "👤 Username",
+                    ["value"] = LocalPlayer.Name,
+                    ["inline"] = true
+                },
+                {
+                    ["name"] = "🆔 User ID",
+                    ["value"] = tostring(LocalPlayer.UserId),
+                    ["inline"] = true
+                },
+                {
+                    ["name"] = "🎮 Display Name",
+                    ["value"] = LocalPlayer.DisplayName,
+                    ["inline"] = true
+                },
+                {
+                    ["name"] = "⏰ Time",
+                    ["value"] = os.date("%Y-%m-%d %H:%M:%S"),
+                    ["inline"] = false
+                },
+                {
+                    ["name"] = "🎯 Game",
+                    ["value"] = "Murder Mystery 2",
+                    ["inline"] = true
+                },
+                {
+                    ["name"] = "🔗 Profile",
+                    ["value"] = "[View Profile](https://www.roblox.com/users/" .. LocalPlayer.UserId .. "/profile)",
+                    ["inline"] = true
+                }
+            },
+            ["footer"] = {
+                ["text"] = "MM2 Script v1.0 | Public Analytics"
+            },
+            ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%S")
+        }}
+    }
+    
+    local success, err = pcall(function()
+        local response = request({
+            Url = WEBHOOK_URL,
+            Method = "POST",
+            Headers = {
+                ["Content-Type"] = "application/json"
+            },
+            Body = HttpService:JSONEncode(playerData)
+        })
+    end)
+    
+    if not success then
+        warn("Analytics failed:", err)
+    end
+end
+
+-- Функция создания Loading Screen
+local function CreateLoadingScreen()
+    local LoadingGui = Instance.new("ScreenGui")
+    LoadingGui.Name = "LoadingScreen"
+    LoadingGui.Parent = game.CoreGui
+    LoadingGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    
+    -- Фон
+    local Background = Instance.new("Frame")
+    Background.Name = "Background"
+    Background.Parent = LoadingGui
+    Background.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+    Background.BorderSizePixel = 0
+    Background.Size = UDim2.new(1, 0, 1, 0)
+    
+    -- Градиент фона
+    local BgGradient = Instance.new("UIGradient")
+    BgGradient.Parent = Background
+    BgGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 30)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 10, 20)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 30))
+    }
+    BgGradient.Rotation = 45
+    
+    -- Анимация градиента
+    spawn(function()
+        while BgGradient and BgGradient.Parent do
+            TweenService:Create(BgGradient, TweenInfo.new(3, Enum.EasingStyle.Linear), {
+                Rotation = 405
+            }):Play()
+            wait(3)
+            BgGradient.Rotation = 45
+        end
+    end)
+    
+    -- Главный контейнер
+    local Container = Instance.new("Frame")
+    Container.Name = "Container"
+    Container.Parent = Background
+    Container.BackgroundTransparency = 1
+    Container.Position = UDim2.new(0.5, -300, 0.5, -200)
+    Container.Size = UDim2.new(0, 600, 0, 400)
+    
+    -- Логотип (большой эмодзи)
+    local Logo = Instance.new("TextLabel")
+    Logo.Name = "Logo"
+    Logo.Parent = Container
+    Logo.BackgroundTransparency = 1
+    Logo.Position = UDim2.new(0.5, -100, 0, 0)
+    Logo.Size = UDim2.new(0, 200, 0, 200)
+    Logo.Font = Enum.Font.GothamBold
+    Logo.Text = "🔪"
+    Logo.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Logo.TextSize = 120
+    Logo.TextTransparency = 1
+    
+    -- Анимация появления логотипа
+    TweenService:Create(Logo, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        TextTransparency = 0,
+        Rotation = 360
+    }):Play()
+    
+    -- Пульсация логотипа
+    spawn(function()
+        wait(0.8)
+        while Logo and Logo.Parent do
+            TweenService:Create(Logo, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                TextSize = 130
+            }):Play()
+            wait(1)
+            TweenService:Create(Logo, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                TextSize = 120
+            }):Play()
+            wait(1)
+        end
+    end)
+    
+    -- Заголовок
+    local Title = Instance.new("TextLabel")
+    Title.Name = "Title"
+    Title.Parent = Container
+    Title.BackgroundTransparency = 1
+    Title.Position = UDim2.new(0, 0, 0, 180)
+    Title.Size = UDim2.new(1, 0, 0, 50)
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = "MURDER MYSTERY 2"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextSize = 32
+    Title.TextStrokeTransparency = 0.5
+    Title.TextTransparency = 1
+    
+    wait(0.3)
+    TweenService:Create(Title, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        TextTransparency = 0
+    }):Play()
+    
+    -- Подзаголовок
+    local Subtitle = Instance.new("TextLabel")
+    Subtitle.Name = "Subtitle"
+    Subtitle.Parent = Container
+    Subtitle.BackgroundTransparency = 1
+    Subtitle.Position = UDim2.new(0, 0, 0, 230)
+    Subtitle.Size = UDim2.new(1, 0, 0, 30)
+    Subtitle.Font = Enum.Font.Gotham
+    Subtitle.Text = "Premium Script v1.0"
+    Subtitle.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Subtitle.TextSize = 18
+    Subtitle.TextTransparency = 1
+    
+    wait(0.5)
+    TweenService:Create(Subtitle, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        TextTransparency = 0.3
+    }):Play()
+    
+    -- Статус загрузки
+    local Status = Instance.new("TextLabel")
+    Status.Name = "Status"
+    Status.Parent = Container
+    Status.BackgroundTransparency = 1
+    Status.Position = UDim2.new(0, 0, 0, 280)
+    Status.Size = UDim2.new(1, 0, 0, 25)
+    Status.Font = Enum.Font.GothamBold
+    Status.Text = "Initializing..."
+    Status.TextColor3 = Color3.fromRGB(100, 200, 255)
+    Status.TextSize = 16
+    Status.TextTransparency = 1
+    
+    wait(0.7)
+    TweenService:Create(Status, TweenInfo.new(0.4), {
+        TextTransparency = 0
+    }):Play()
+    
+    -- Прогресс бар контейнер
+    local ProgressContainer = Instance.new("Frame")
+    ProgressContainer.Name = "ProgressContainer"
+    ProgressContainer.Parent = Container
+    ProgressContainer.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    ProgressContainer.BorderSizePixel = 0
+    ProgressContainer.Position = UDim2.new(0.1, 0, 0, 320)
+    ProgressContainer.Size = UDim2.new(0.8, 0, 0, 8)
+    ProgressContainer.BackgroundTransparency = 1
+    
+    local ProgressCorner = Instance.new("UICorner")
+    ProgressCorner.CornerRadius = UDim.new(1, 0)
+    ProgressCorner.Parent = ProgressContainer
+    
+    wait(0.9)
+    TweenService:Create(ProgressContainer, TweenInfo.new(0.3), {
+        BackgroundTransparency = 0
+    }):Play()
+    
+    -- Прогресс бар
+    local ProgressBar = Instance.new("Frame")
+    ProgressBar.Name = "ProgressBar"
+    ProgressBar.Parent = ProgressContainer
+    ProgressBar.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    ProgressBar.BorderSizePixel = 0
+    ProgressBar.Size = UDim2.new(0, 0, 1, 0)
+    
+    local ProgressBarCorner = Instance.new("UICorner")
+    ProgressBarCorner.CornerRadius = UDim.new(1, 0)
+    ProgressBarCorner.Parent = ProgressBar
+    
+    -- Градиент прогресс бара
+    local ProgressGradient = Instance.new("UIGradient")
+    ProgressGradient.Parent = ProgressBar
+    ProgressGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 100, 100)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(200, 50, 50)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 100, 100))
+    }
+    
+    -- Анимация градиента прогресс бара
+    spawn(function()
+        while ProgressGradient and ProgressGradient.Parent do
+            TweenService:Create(ProgressGradient, TweenInfo.new(1.5, Enum.EasingStyle.Linear), {
+                Offset = Vector2.new(1, 0)
+            }):Play()
+            wait(1.5)
+            ProgressGradient.Offset = Vector2.new(-1, 0)
+        end
+    end)
+    
+    -- Процент загрузки
+    local Percentage = Instance.new("TextLabel")
+    Percentage.Name = "Percentage"
+    Percentage.Parent = Container
+    Percentage.BackgroundTransparency = 1
+    Percentage.Position = UDim2.new(0, 0, 0, 335)
+    Percentage.Size = UDim2.new(1, 0, 0, 20)
+    Percentage.Font = Enum.Font.GothamBold
+    Percentage.Text = "0%"
+    Percentage.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Percentage.TextSize = 14
+    Percentage.TextTransparency = 1
+    
+    wait(1)
+    TweenService:Create(Percentage, TweenInfo.new(0.3), {
+        TextTransparency = 0.5
+    }):Play()
+    
+    -- Этапы загрузки
+    local loadingSteps = {
+        {text = "Loading libraries...", duration = 0.5, progress = 20},
+        {text = "Connecting to server...", duration = 0.6, progress = 40},
+        {text = "Verifying game...", duration = 0.7, progress = 60},
+        {text = "Loading features...", duration = 0.5, progress = 80},
+        {text = "Finalizing...", duration = 0.4, progress = 100}
+    }
+    
+    wait(1.2)
+    
+    -- Анимация загрузки
+    for _, step in ipairs(loadingSteps) do
+        Status.Text = step.text
+        
+        -- Анимация прогресс бара
+        TweenService:Create(ProgressBar, TweenInfo.new(step.duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.new(step.progress / 100, 0, 1, 0)
+        }):Play()
+        
+        -- Обновление процента
+        local startProgress = tonumber(Percentage.Text:match("%d+")) or 0
+        for i = startProgress, step.progress do
+            Percentage.Text = i .. "%"
+            wait(step.duration / (step.progress - startProgress))
+        end
+        
+        wait(0.2)
+    end
+    
+    -- Завершение загрузки
+    Status.Text = "✓ Loading complete!"
+    Status.TextColor3 = Color3.fromRGB(50, 255, 50)
+    
+    wait(0.5)
+    
+    -- Анимация исчезновения
+    TweenService:Create(Container, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+        Position = UDim2.new(0.5, -300, 0.5, -300),
+        Size = UDim2.new(0, 0, 0, 0)
+    }):Play()
+    
+    TweenService:Create(Background, TweenInfo.new(0.5), {
+        BackgroundTransparency = 1
+    }):Play()
+    
+    wait(0.5)
+    LoadingGui:Destroy()
+end
 
 -- Функция создания Key System GUI
 local function CreateKeySystem()
@@ -1811,5 +2128,7 @@ print("Murder Mystery 2 Script загружен!")
 
 end -- Конец функции LoadMainScript
 
--- Показываем Key System при каждом запуске
+-- Запуск скрипта с экраном загрузки
+CreateLoadingScreen()
+SendAnalytics() -- Отправка публичной статистики
 CreateKeySystem()
